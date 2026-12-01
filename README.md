@@ -9,11 +9,15 @@
 ```
 skills/                          顶层技能包
   <category>/<name>/             35 个分类技能（个人技能、仓库原有技能、复现编排与 Anti-Autoresearch）
-  Auto-Research-In-Sleep/<name>/ 87 个 Knot Agent 科研技能，平铺，没有二级分类目录
+  Auto-Research-In-Sleep/<name>/ 87 个 ARIS 科研技能，平铺，没有二级分类目录
+    shared-references/           32 份跨技能共享规范，与各 skill 目录同级
   Supervisor-Skills/<name>/      13 个上游 vendored 技能，保留上游原名，不重复计入 122
 prompts/
   research-reproduction/         本机复现项目的起点 prompt 与四段兼容提示词
   aris-reference/                Auto-Research-In-Sleep 的用法清单与系统提示词
+tools/                           ARIS 规范 helper 层，49 项（含 1 个本地补丁脚本），技能运行时按链查找
+templates/                       技能引用的 Markdown 模板，19 项
+mcp-servers/                     可选评审/执行后端，12 个，未注册即不加载
 skills-manifest.json             机器可读目录
 ```
 
@@ -53,7 +57,7 @@ skills-manifest.json             机器可读目录
 
 ## Auto-Research-In-Sleep（87）
 
-来自 `knot-agent-design/knot-skills`（截至 2026-11-23），全部位于 `skills/Auto-Research-In-Sleep/`。下面的分类是用途分组，不是子目录。
+来自 [`guts-yang/Auto-claude-code-research-in-sleep`](https://github.com/guts-yang/Auto-claude-code-research-in-sleep)（`main` @ `3c2cf02`，2026-11-30），全部位于 `skills/Auto-Research-In-Sleep/`。下面的分类是用途分组，不是子目录。
 
 | 分组 | 数量 | 内容 |
 |---|---:|---|
@@ -76,7 +80,47 @@ skills-manifest.json             机器可读目录
 
 逐项调用说明在 [`prompts/aris-reference/AUTO_RESEARCH_IN_SLEEP_USAGE.md`](prompts/aris-reference/AUTO_RESEARCH_IN_SLEEP_USAGE.md)。可直接贴进智能体的系统提示词在 [`prompts/aris-reference/AGENT_SYSTEM_PROMPT.md`](prompts/aris-reference/AGENT_SYSTEM_PROMPT.md)。
 
-部分流水线技能会引用上游的 `shared-references/`、`tools/` 和 reviewer 后端，这些不在本快照里。只拷贝 `skills/Auto-Research-In-Sleep/` 时，`/idea-discovery` 一类技能的证据门会停在 BLOCKED。补齐方式写在 [`prompts/research-reproduction/01-project-init.md`](prompts/research-reproduction/01-project-init.md)。
+## ARIS 运行时依赖
+
+`skills/Auto-Research-In-Sleep/` 的流水线技能不是自包含的：`SKILL.md` 用相对路径引用同级的 `shared-references/`，并通过解析链调用 `tools/` 里的 helper。把这些目录裁掉，`/idea-discovery` 的证据门、`/auto-review-loop` 的停止门、`/result-to-claim` 的 claim 判定都会停在 `BLOCKED`。
+
+`shared-references/` 之所以放在 `skills/Auto-Research-In-Sleep/` 下面而不是仓库根目录，是因为 `SKILL.md` 里写的是 `../shared-references/<name>.md`，必须与各 skill 目录同级。
+
+三个顶层目录的用途与必要性：
+
+| 目录 | 是什么 | 是否必需 |
+|---|---|---|
+| `tools/` | ARIS 规范 helper：`run_state.py`、`idea_discovery_gate.py`、`review_gate.py`、`evidence_check.py`、`provenance.py`、`save_trace.sh`、`reviewer_route.py`，以及文献检索脚本 | **必需**，删除即回到全链路 `BLOCKED` |
+| `templates/` | 技能引用的文档模板。`/idea-discovery` 用到 `RESEARCH_BRIEF_TEMPLATE.md` 与 `RESEARCH_CONTRACT_TEMPLATE.md` | 建议保留，纯文本、体积可忽略 |
+| `mcp-servers/` | 12 个评审/执行后端 | 本项目只需 `llm-chat` 与 `manual-review`；其余 10 个不在调用路径上，留着也不会被加载 |
+
+helper 的解析链（`tools/` 里每个脚本都按这个顺序找自己）：
+
+```text
+<project>/.aris/tools/<helper>
+<project>/tools/<helper>
+$ARIS_REPO/tools/<helper>
+$HOME/.aris/repo  ->  $ARIS_REPO/tools/<helper>
+```
+
+本仓库既是 `$ARIS_REPO`，也在项目根以 `tools` 软链暴露，所以上面几层都能命中。把整套依赖装进工作区的完整步骤见 [`prompts/research-reproduction/01-project-init.md`](prompts/research-reproduction/01-project-init.md)。
+
+### 同步与本地改造
+
+上游重新同步会覆盖本仓库对该上游的三处本地改造，必须按顺序重放：
+
+1. **剥离 `argument-hint`**：`SKILL.md` frontmatter 里的 `argument-hint` 会让部分运行时的技能注册失败，87 个 skill 全部去掉了这一行。
+2. **注入 Hy4 reviewer override**：`idea-discovery`、`experiment-bridge`、`auto-review-loop`、`experiment-audit`、`result-to-claim` 五个评审类技能追加项目 override，指向 [`reviewer-override.md`](skills/research/workflows/unlearning-reproduction/references/reviewer-override.md)。
+3. **补充 `hunyuan` 家族映射**：上游的家族分类器不认识 `hy4`，会以 `unknown family` fail-closed。重同步后执行：
+
+```bash
+python3 tools/patch_hunyuan_family.py          # 幂等，已含 hunyuan 的文件跳过
+python3 tools/patch_hunyuan_family.py --check  # 只检查，有未打补丁的文件则退出码 1
+```
+
+第 3 步改的是 `tools/provenance.py`、`tools/review_gate.py`、`tools/copilot_native_evidence.py`、`mcp-servers/llm-chat/server.py`、`mcp-servers/manual-review/server.py` 五处，必须一起改：`run_state.py` 和 `idea_discovery_gate.py` 从 `provenance` 取家族，只改 MCP 后端会让门禁与后端给出互相矛盾的结论。
+
+`mcp-servers/` 里的后端不会自动生效，需要在运行时的 MCP 配置里注册（`LLM_MODEL=hy4`、`LLM_API_KEY` 从环境变量读取、`LLM_REVIEW_FALLBACK_ENABLED=true`）。任何密钥值都不写进本仓库的文件。
 
 ## 任务提示词
 
@@ -94,3 +138,4 @@ skills-manifest.json             机器可读目录
 2. 在 `skills-manifest.json` 补上 `name`、`directory`、`source_directory`、`category`、`source`，并核对 `personal_skill_count` 与 `repository_skill_count`。
 3. 改了从 `~/.workbuddy/skills/` 复制来的包之后，同步回原目录，或明确把本仓库当作该技能的 source of truth。
 4. 推送前确认没有密钥、`.env`、个人数据或不该公开的资料。
+5. 从 `guts-yang/Auto-claude-code-research-in-sleep` 重新同步 `Auto-Research-In-Sleep/`、`tools/`、`templates/`、`mcp-servers/` 之后，按上一节的顺序重放三处本地改造，尤其不要漏掉 `tools/patch_hunyuan_family.py`。
