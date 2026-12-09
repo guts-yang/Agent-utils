@@ -2,16 +2,16 @@
 
 个人 agent skills 与科研任务提示词仓库。每个技能是一个独立目录，入口是 `SKILL.md`；脚本、参考资料、模板和元数据留在原包里，不合并成一个大文件。
 
-仓库共 **122 个顶层技能包**。`skills/research/workflows/anti-autoresearch/bundle/` 里另有取证子技能，它们属于该包，不重复计入 122。
+仓库共 **123 个顶层技能包**。`skills/research/workflows/anti-autoresearch/bundle/` 里另有取证子技能，它们属于该包，不重复计入 123。
 
 ## 布局
 
 ```
 skills/                          顶层技能包
-  <category>/<name>/             35 个分类技能（个人技能、仓库原有技能、复现编排与 Anti-Autoresearch）
+  <category>/<name>/             36 个分类技能（个人技能、仓库原有技能、复现编排与 Anti-Autoresearch）
   Auto-Research-In-Sleep/<name>/ 87 个 ARIS 科研技能，平铺，没有二级分类目录
     shared-references/           32 份跨技能共享规范，与各 skill 目录同级
-  Supervisor-Skills/<name>/      13 个上游 vendored 技能，保留上游原名，不重复计入 122
+  Supervisor-Skills/<name>/      13 个上游 vendored 技能，保留上游原名，不重复计入 123
 prompts/
   research-reproduction/         本机复现项目的起点 prompt 与四段兼容提示词
   aris-reference/                Auto-Research-In-Sleep 的用法清单与系统提示词
@@ -31,7 +31,7 @@ skills-manifest.json             机器可读目录
 
 内置、marketplace、插件和 Connector 自带的技能不在这里重复存放，由各自上游维护。
 
-## 分类技能（35）
+## 分类技能（36）
 
 | 分类 | 技能 |
 |---|---|
@@ -44,7 +44,7 @@ skills-manifest.json             机器可读目录
 | `research/literature-and-mapping` | `deep-research`、`paper-quick-reader`、`research-knowledge-map`、`research-literature-scout`、`research-paper-reading`、`verified-research-report` |
 | `research/ideas-and-methods` | `idea-evaluator`、`research-challenge-definition`、`research-innovation-validation` |
 | `research/benchmarks-and-reproduction` | `benchmark-baseline-table`、`benchmark-paper-inventory`、`research-baseline-comparison`、`research-baseline-reproduction`、`sota-table-caliber-migration` |
-| `research/writing-and-publication` | `benchmark-paper-template`、`intro-drafter`、`paper-math-note`、`paper-polish`、`paper-venue-ccf-verify`、`paper-writer`、`pre-submission-reviewer`、`tech-paper-template` |
+| `research/writing-and-publication` | `benchmark-paper-template`、`de-ai-flavor`、`intro-drafter`、`paper-math-note`、`paper-polish`、`paper-venue-ccf-verify`、`paper-writer`、`pre-submission-reviewer`、`tech-paper-template` |
 | `research/workflows` | `research-seven-round-orchestrator`、`research-weekly-review`、`vibe-research-workflow`、`unlearning-reproduction`、`anti-autoresearch` |
 
 `research-seven-round-orchestrator` 按阶段串起阅读、文献、知识地图、挑战定义、基线比较、复现和创新验证，并在门未通过时回退。`deep-research`、`verified-research-report`、`idea-evaluator` 是对应阶段的加深工具，不替代阶段门。`research-weekly-review` 做周度或里程碑复盘。

@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-11-23",
-  "personal_skill_count": 32,
-  "repository_skill_count": 122,
+  "personal_skill_count": 33,
+  "repository_skill_count": 123,
   "source_scope": "User-level personal skills copied from ~/.workbuddy/skills, with one owner-designated skill omitted, plus skills maintained in this repository, plus one externally packaged forensic workflow from guts-yang/Anti-Autoresearch.",
   "exclusions": "Built-in, marketplace, plugin, and connector skills are not vendored; those are maintained by their upstream distributions.",
   "vendored_repositories": [
@@ -203,6 +203,13 @@
       "source_directory": "benchmark-paper-template",
       "category": "research/writing-and-publication",
       "source": "user-level ~/.workbuddy/skills"
+    },
+    {
+      "name": "de-ai-flavor",
+      "directory": "de-ai-flavor",
+      "source_directory": "de-ai-flavor",
+      "category": "research/writing-and-publication",
+      "source": "user-level ~/.workbuddy/skills/dist/de-ai-flavor.zip"
     },
     {
       "name": "intro-drafter",
