@@ -1,0 +1,8 @@
+{
+  "_说明": "键是中文术语，值可以是英文字符串，或含 en/aliases 的对象。使用前删除本字段和示例项。漏译/一词多译会被 qc.py consistency 子命令检出。",
+  "机器遗忘": {
+    "en": "machine unlearning",
+    "aliases": ["machine forgetting", "unlearning"]
+  },
+  "示例术语": "example term"
+}

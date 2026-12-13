@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "usage_note": "命中仅为提示，不等于必须改。原文核心结论是禁词无效：任何命中都要回到锚点库核实真实同行表达，再决定是否替换。",
+  "en_lexical": [
+    "pivotal", "underscore", "tapestry", "realm", "multifaceted", "delve",
+    "crucial", "vital", "paramount", "noteworthy", "intriguing", "illuminating",
+    "testament", "seamless", "robust", "holistic", "cutting-edge", "game-changing",
+    "unprecedented", "ever-evolving", "landscape", "paradigm", "leverage",
+    "facilitate", "foster", "unravel", "elucidate", "shed light on", "pave the way",
+    "embark on", "in the realm of", "a wide range of", "it is worth noting that",
+    "it should be noted that", "in recent years", "with the advent of",
+    "to the best of our knowledge", "significant attention has been paid"
+  ],
+  "en_structural_regex": [
+    "^\\s*(Furthermore|Moreover|Additionally|Besides|In addition),",
+    "^\\s*(In recent years|With the development of|With the advent of)\\b",
+    "^\\s*(It is worth noting that|It should be noted that|Notably)\\b",
+    "\\bNot only .{3,120} but also\\b",
+    "\\bWhile .{3,120}, it (is|should be) worth noting that\\b",
+    "\\bOn one hand.{3,200}On the other hand\\b",
+    "\\bThis (paper|work|study) (aims|seeks|proposes) to\\b"
+  ],
+  "zh_vague": [
+    "综上所述", "值得注意的是", "不难发现", "众所周知", "显而易见",
+    "在当今", "的背景下", "具有重要意义", "起到了至关重要的作用", "发挥着重要作用",
+    "全方位", "多角度", "深层次", "有效地", "极大地", "显著地", "进一步",
+    "赋能", "抓手", "闭环", "底层逻辑", "生态", "沉淀", "沉淀能力"
+  ],
+  "zh_structural_regex": [
+    "^\\s*(首先|其次|最后|此外|与此同时|更重要的是)[，,、]",
+    "^(随着|在当今).{0,60}(发展|背景下)",
+    "综上所述[，,]",
+    "not only.{3,120}but also"
+  ],
+  "severity": {
+    "en_lexical": "advisory",
+    "en_structural_regex": "advisory",
+    "zh_vague": "advisory",
+    "zh_structural_regex": "advisory"
+  }
+}
