@@ -1,0 +1,34 @@
+{
+  "voice_id": "male",
+  "role": "Narrator",
+  "status": "approved",
+  "audio": "male.m4a",
+  "transcript": "male.txt",
+  "sha256": "ec8b5201e250f5cbb46e065a9ae6f7417973cfe6c9a70fd85a0e2d76c7a34e92",
+  "prompt": {
+    "start": 19.12,
+    "end": 30.47,
+    "duration": 11.35,
+    "text": "同一个现象，可能有好几种解释。做研究的时候，我最喜欢追问的一句话就是，还有什么办法，能把这几种可能区分开？"
+  },
+  "synthesis": {
+    "engine": "sherpa-onnx-zipvoice-distill-int8",
+    "vocoder": "vocos_24khz",
+    "sample_rate": 24000,
+    "channels": 1,
+    "num_steps": 4,
+    "device": "cpu"
+  },
+  "alignment": {
+    "engine": "sherpa-onnx-sense-voice",
+    "min_match_ratio": 0.55
+  },
+  "speed": {
+    "baseline_sample": 1.0,
+    "production_default": 1.25,
+    "pitch_preserving_filter": "ffmpeg atempo"
+  },
+  "privacy": {
+    "local_only": true
+  }
+}

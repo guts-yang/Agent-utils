@@ -17,3 +17,14 @@ htmlcov/
 .vscode/
 *.swp
 .env
+.workbuddy/
+.claude/
+.cursor/
+.agent/
+
+# Local voice clone private assets, models, and generated artifacts
+clone/voices/*.m4a
+clone/voices/*.wav
+clone/models/
+clone/cache/
+clone/outputs/
