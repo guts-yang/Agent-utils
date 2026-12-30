@@ -24,6 +24,7 @@ if TOOLS_DIR not in sys.path:
 KNOWN_FAMILIES = {
     "openai", "anthropic", "google", "deepseek", "moonshot", "qwen",
     "zhipu", "minimax", "xiaomi", "bytedance", "xai", "meta", "mistral",
+    "hunyuan",
 }
 POSITIVE_VERDICTS = {"ready", "almost"}
 REPORTED_MODEL_BACKENDS = {"antigravity", "grok", "claude-code"}
