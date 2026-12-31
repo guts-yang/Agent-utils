@@ -58,6 +58,15 @@ BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1")
 DEFAULT_MODEL = os.environ.get("LLM_MODEL", "gpt-6.1-sol")
 FALLBACK_MODEL = os.environ.get("LLM_FALLBACK_MODEL", DEFAULT_MODEL)
 MAX_TOKENS_FIELD = os.environ.get("LLM_MAX_TOKENS_FIELD", "").strip()
+# Optional provider-specific chat-completions body fields (e.g. thinking control
+# for endpoints whose hidden reasoning otherwise exhausts the completion budget).
+# Never weakens strict review validation, cross-family checks, or fail-closed rules.
+try:
+    EXTRA_BODY = json.loads(os.environ.get("LLM_EXTRA_BODY", "{}") or "{}")
+    if not isinstance(EXTRA_BODY, dict):
+        raise ValueError("LLM_EXTRA_BODY must be a JSON object")
+except ValueError:
+    EXTRA_BODY = {}
 SERVER_NAME = os.environ.get("LLM_SERVER_NAME", "llm-chat")
 REVIEW_FALLBACK_ENABLED = os.environ.get(
     "LLM_REVIEW_FALLBACK_ENABLED", "false"
@@ -105,7 +114,10 @@ def send_response(response):
     sys.stdout.write(output)
     sys.stdout.flush()
 
-_MAX_COMPLETION_TOKENS = 4096
+try:
+    _MAX_COMPLETION_TOKENS = max(1024, int(os.environ.get("LLM_MAX_COMPLETION_TOKENS", "4096")))
+except ValueError:
+    _MAX_COMPLETION_TOKENS = 4096
 _VALID_MAX_TOKENS_FIELDS = {"max_tokens", "max_completion_tokens"}
 
 
@@ -131,7 +143,10 @@ def _build_chat_payload(model, messages):
         token_field = (
             "max_completion_tokens" if hostname == "api.openai.com" else "max_tokens"
         )
-    return {"model": model, "messages": messages, token_field: _MAX_COMPLETION_TOKENS}
+    payload = {"model": model, "messages": messages, token_field: _MAX_COMPLETION_TOKENS}
+    if EXTRA_BODY:
+        payload.update(EXTRA_BODY)
+    return payload
 
 
 def _extract_message_content(data):
