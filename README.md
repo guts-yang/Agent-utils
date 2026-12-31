@@ -2,16 +2,16 @@
 
 个人 agent skills 与科研任务提示词仓库。每个技能是一个独立目录，入口是 `SKILL.md`；脚本、参考资料、模板和元数据留在原包里，不合并成一个大文件。
 
-仓库共 **124 个顶层技能包**。`skills/research/workflows/anti-autoresearch/bundle/` 里另有取证子技能，它们属于该包，不重复计入 124。
+仓库共 **125 个顶层技能包**。`skills/research/workflows/anti-autoresearch/bundle/` 里另有取证子技能，它们属于该包，不重复计入 125。
 
 ## 布局
 
 ```
 skills/                          顶层技能包
-  <category>/<name>/             37 个分类技能（个人技能、仓库原有技能、复现编排与 Anti-Autoresearch）
+  <category>/<name>/             38 个分类技能（个人技能、仓库原有技能、复现编排与 Anti-Autoresearch）
   Auto-Research-In-Sleep/<name>/ 87 个 ARIS 科研技能，平铺，没有二级分类目录
     shared-references/           32 份跨技能共享规范，与各 skill 目录同级
-  Supervisor-Skills/<name>/      13 个上游 vendored 技能，保留上游原名，不重复计入 124
+  Supervisor-Skills/<name>/      13 个上游 vendored 技能，保留上游原名，不重复计入 125
 prompts/
   research-reproduction/         本机复现项目的起点 prompt 与四段兼容提示词
   aris-reference/                Auto-Research-In-Sleep 的用法清单与系统提示词
@@ -23,7 +23,7 @@ skills-manifest.json             机器可读目录
 
 `skills-manifest.json` 的每条记录包含 `name`、`directory`、`source_directory`、`category`、`source`。来源目录名和技能 `name` 不一致时（例如 `self-improving-agent__skillhub` → `self-improvement`），两边都保留。
 
-`skills/Supervisor-Skills/` 是从 `guts-yang/Supervisor-Skills` vendored 的上游副本，保留上游技能原名（如 `idea-evaluator`、`deep-research`）。由于这些名称与现有技能重叠，该目录不计入上面的 124 个顶层技能包，也不重复写入 manifest 的 `skills` 数组；来源与 commit 记录在 manifest 的 `vendored_repositories` 中。
+`skills/Supervisor-Skills/` 是从 `guts-yang/Supervisor-Skills` vendored 的上游副本，保留上游技能原名（如 `idea-evaluator`、`deep-research`）。由于这些名称与现有技能重叠，该目录不计入上面的 125 个顶层技能包，也不重复写入 manifest 的 `skills` 数组；来源与 commit 记录在 manifest 的 `vendored_repositories` 中。
 
 ## 怎么用
 
@@ -31,13 +31,14 @@ skills-manifest.json             机器可读目录
 
 内置、marketplace、插件和 Connector 自带的技能不在这里重复存放，由各自上游维护。
 
-## 分类技能（36）
+## 分类技能（38）
 
 | 分类 | 技能 |
 |---|---|
 | `agent-meta` | `self-improvement` |
 | `ai-information` | `aihot` |
 | `career-and-jobs` | `job-search-accelerator` |
+| `content-and-media` | `douyin-topic-validator` |
 | `developer-tools` | `github-python-repo`、`supervisor-skills-repo-port` |
 | `documents-and-conversion` | `markdown-to-pdf-offline` |
 | `visualization` | `drawio-reconstruction`、`figure-designer` |
@@ -52,6 +53,8 @@ skills-manifest.json             机器可读目录
 `anti-autoresearch` 是只读取证：把 autoresearch 的 `results.tsv` / `run.log` 整理成可锚定目录，再做证据账本和确定性裁决。入口是 [`skills/research/workflows/anti-autoresearch/SKILL.md`](skills/research/workflows/anti-autoresearch/SKILL.md)。执行前要设置 `AAR_ROOT` 指向该包，避免 bundle 内脚本被外层 git 根目录带走。
 
 `unlearning-reproduction` 是机器遗忘复现编排 skill：按线路隔离初始化、idea discovery、experiment bridge、review/audit/claim，并通过 `INIT_REPORT.md`、`HANDOFF.md` 和 `.aris/runs/` 支持阶段 gate 与恢复。入口是 [`skills/research/workflows/unlearning-reproduction/SKILL.md`](skills/research/workflows/unlearning-reproduction/SKILL.md)，默认调用 `/unlearning-reproduction`。它只编排 ARIS，不复制各阶段 skill 的研究逻辑。
+
+`douyin-topic-validator` 是抖音短视频选题客观验证技能：通过登录态浏览器抓取抖音站内真实搜索样本并补全视频四维互动与作者粉丝/场均点赞，量化评估选题是否值得做并给出红队挑刺。入口是 [`skills/content-and-media/douyin-topic-validator/SKILL.md`](skills/content-and-media/douyin-topic-validator/SKILL.md)，快速上手见 [`skills/content-and-media/douyin-topic-validator/README.md`](skills/content-and-media/douyin-topic-validator/README.md)。
 
 来源：32 个复制自 `~/.workbuddy/skills/`（截至 2026-10-29），`github-python-repo` 是本仓库原有技能，`unlearning-reproduction` 是本仓库维护的编排技能，`mu-paper-reading` 是本仓库维护的机器遗忘精读技能，`anti-autoresearch` 打包自 `guts-yang/Anti-Autoresearch`（截至 2026-11-23）。
 
