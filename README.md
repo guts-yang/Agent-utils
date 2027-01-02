@@ -6,7 +6,7 @@
 
 | 目录 / 文件 | 用途 | 详细说明 |
 |---|---|---|
-| `skills/` | 125 个顶层技能包（38 个分类技能 + 87 个 ARIS 科研技能）及 13 个 `Supervisor-Skills` 上游副本 | [`skills/README.md`](skills/README.md) |
+| `skills/` | 126 个顶层技能包（39 个分类技能 + 87 个 ARIS 科研技能）及 13 个 `Supervisor-Skills` 上游副本 | [`skills/README.md`](skills/README.md) |
 | `prompts/` | 科研复现阶段提示词、ARIS 用法清单与系统提示词 | [`prompts/README.md`](prompts/README.md) |
 | `tools/` | ARIS 规范 helper 层、门禁脚本、文献检索与安装/补丁脚本 | [`tools/README.md`](tools/README.md) |
 | `templates/` | ARIS 科研与专利工作流引用的 Markdown 文档模板 | [`templates/README.md`](templates/README.md) |

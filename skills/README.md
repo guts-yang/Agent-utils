@@ -1,6 +1,6 @@
 # Skills 目录导航与功能简介
 
-本目录存放所有独立技能包（每个技能以 `SKILL.md` 为入口）。按用途分为 **分类技能（38）**、**Auto-Research-In-Sleep（87）** 与 **Supervisor-Skills 上游副本（13）**。
+本目录存放所有独立技能包（每个技能以 `SKILL.md` 为入口）。按用途分为 **分类技能（39）**、**Auto-Research-In-Sleep（87）** 与 **Supervisor-Skills 上游副本（13）**。
 
 ---
 
@@ -24,6 +24,9 @@
 
 ### `documents-and-conversion/`（文档与格式转换）
 - `markdown-to-pdf-offline`：离线将 Markdown 或 CSV 转换为排版良好的中文 PDF（适用于无 pandoc / wkhtmltopdf / headless Chrome 环境）。
+
+### `lifestyle-and-travel/`（生活与旅行）
+- `travel-itinerary-planner`：从零制定完整可执行的旅行攻略，按体验选目的地、按门到门总耗时选交通、地理聚类排每日动线、反向验证找酒店与美食，输出结构化文档/HTML 与行李清单。
 
 ### `visualization/`（科研绘图与可视化）
 - `drawio-reconstruction`：将参考图高保真重构为可编辑的 Draw.io 图表并生成预览。

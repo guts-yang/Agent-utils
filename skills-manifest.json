@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-11-23",
   "personal_skill_count": 33,
-  "repository_skill_count": 125,
+  "repository_skill_count": 126,
   "source_scope": "User-level personal skills copied from ~/.workbuddy/skills, with one owner-designated skill omitted, plus skills maintained in this repository, plus one externally packaged forensic workflow from guts-yang/Anti-Autoresearch.",
   "exclusions": "Built-in, marketplace, plugin, and connector skills are not vendored; those are maintained by their upstream distributions.",
   "vendored_repositories": [
@@ -903,6 +903,13 @@
       "source_directory": "douyin-topic-validator",
       "category": "content-and-media",
       "source": "local package douyin-topic-validator-1.0.0.zip"
+    },
+    {
+      "name": "travel-itinerary-planner",
+      "directory": "travel-itinerary-planner",
+      "source_directory": "travel-itinerary-planner",
+      "category": "lifestyle-and-travel",
+      "source": "local package travel-itinerary-planner.zip"
     }
   ],
   "knot_agent_skill_count": 87

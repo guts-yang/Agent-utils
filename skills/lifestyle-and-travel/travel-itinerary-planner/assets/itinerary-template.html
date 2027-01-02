@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f9fc" />
+<title>{{目的地}} · {{N}} 日行程攻略</title>
+<!--
+  单文件行程攻略模板（零外部依赖）。
+  用法：复制本文件 → 替换 {{占位符}} 与各区块内容 → 删除未使用的区块 → present_files 呈现。
+  区块顺序固定：摘要 / 交通 / 每日行程 / 住宿 / 美食 / 行李 / 注意事项。
+  颜色语义：蓝=交通 绿=景点 橙=美食 紫=住宿 灰=提示。改主题只改 :root 变量。
+-->
+<style>
+  :root {
+    --ink: #0a2540;
+    --ink-2: #425466;
+    --ink-3: #8792a2;
+    --line: rgba(10, 37, 64, .09);
+    --bg: #f6f9fc;
+    --card: #ffffff;
+    --brand: #635bff;
+    --traffic: #2563eb;  --traffic-soft: #e8f0fe;
+    --scenic: #0e9e9e;   --scenic-soft: #e2f6f5;
+    --food: #d97706;     --food-soft: #fef4dc;
+    --stay: #7c3aed;     --stay-soft: #f1eaff;
+    --warn: #b45309;     --warn-soft: #fff7ed;
+    --shadow-sm: 0 2px 5px -1px rgba(50,50,93,.10), 0 1px 3px -1px rgba(0,0,0,.06);
+    --shadow-md: 0 6px 16px -4px rgba(50,50,93,.12), 0 3px 8px -3px rgba(0,0,0,.07);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+                 "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.65;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px 96px; }
+
+  /* 顶部 */
+  header.hero { padding: 40px 0 24px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.2; margin: 8px 0 12px; letter-spacing: -.01em; }
+  .oneline { font-size: 16px; color: var(--ink-2); max-width: 68ch; }
+  .meta { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #fff;
+          border: 1px solid var(--line); color: var(--ink-2); }
+  .chip.warn { background: var(--warn-soft); border-color: rgba(180,83,9,.2); color: var(--warn); }
+
+  /* 章节导航 */
+  nav.toc { position: sticky; top: 0; z-index: 20; margin: 0 -20px 24px; padding: 10px 20px;
+            background: rgba(246,249,252,.88); backdrop-filter: saturate(160%) blur(10px);
+            border-bottom: 1px solid var(--line); display: flex; gap: 6px; overflow-x: auto;
+            scrollbar-width: none; }
+  nav.toc::-webkit-scrollbar { display: none; }
+  nav.toc a { flex: none; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+              color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+  nav.toc a:hover { background: #fff; color: var(--ink); }
+
+  /* 卡片与标题 */
+  section { margin: 40px 0; scroll-margin-top: 64px; }
+  h2 { font-size: 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  h3 { font-size: 16px; margin: 20px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow-sm); padding: 18px; }
+  .card + .card { margin-top: 12px; }
+  .muted { color: var(--ink-3); font-size: 13px; }
+  p + p { margin-top: 10px; }
+
+  /* 表格 */
+  .tablewrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; letter-spacing: .04em; color: var(--ink-3); font-weight: 600; background: #fbfcfe; }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* 时间线 */
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+         box-shadow: var(--shadow-sm); overflow: hidden; }
+  .day + .day { margin-top: 14px; }
+  .day-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+  .day-title { font-size: 16px; font-weight: 650; }
+  .day-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .tag { padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: var(--ink-2); }
+  .tag.scenic { background: var(--scenic-soft); color: var(--scenic); }
+  .tag.food { background: var(--food-soft); color: var(--food); }
+  .tag.traffic { background: var(--traffic-soft); color: var(--traffic); }
+  .tag.stay { background: var(--stay-soft); color: var(--stay); }
+  .timeline { padding: 6px 18px 18px; }
+  .tl { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 0;
+        border-bottom: 1px dashed var(--line); }
+  .tl:last-child { border-bottom: none; }
+  .tl-time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-3); padding-top: 2px; }
+  .tl-body strong { font-weight: 650; }
+  .tl-note { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  .tl-trans { font-size: 12px; color: var(--traffic); margin-top: 4px; }
+  .day-foot { padding: 12px 18px; background: var(--warn-soft); border-top: 1px solid rgba(180,83,9,.12);
+              font-size: 13px; color: var(--warn); }
+
+  /* 清单 */
+  .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .cl-group { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .cl-group h4 { font-size: 14px; margin-bottom: 8px; }
+  .cl-group label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px;
+                    padding: 3px 0; color: var(--ink-2); cursor: pointer; }
+  .cl-group input { margin-top: 5px; accent-color: var(--brand); }
+  .cl-group input:checked + span { color: var(--ink-3); text-decoration: line-through; }
+
+  /* 提示块 */
+  .callout { border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+  .callout.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(180,83,9,.15); }
+  .callout + .callout { margin-top: 10px; }
+  ul.bullets { padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+  ul.bullets li { padding: 3px 0; }
+
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line);
+           font-size: 12px; color: var(--ink-3); }
+
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; }
+    .card, .day { box-shadow: none; break-inside: avoid; }
+    section { margin: 20px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 0. 摘要 -->
+  <header class="hero">
+    <div class="eyebrow">旅行攻略</div>
+    <h1>{{目的地}} · {{N}} 日行程</h1>
+    <p class="oneline">{{一句话方案：核心体验 + 节奏 + 关键取舍}}</p>
+    <div class="meta">
+      <span class="chip">{{出发地}} → {{目的地}}</span>
+      <span class="chip">{{日期区间}}</span>
+      <span class="chip">{{人数与同行结构}}</span>
+      <span class="chip">人均约 ¥{{预算}}</span>
+      <span class="chip warn">信息核实于 {{YYYY-MM-DD}}，出发前请复查开放时间与票价</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#traffic">交通</a>
+    <a href="#plan">每日行程</a>
+    <a href="#stay">住宿</a>
+    <a href="#food">美食</a>
+    <a href="#pack">行李</a>
+    <a href="#notes">注意事项</a>
+  </nav>
+
+  <section id="summary">
+    <h2><span class="dot"></span>关键取舍与假设</h2>
+    <div class="card">
+      <ul class="bullets">
+        <li><strong>交通：</strong>选 {{方案A}} 而非 {{方案B}}，因为 {{门到门耗时/成本差}}。</li>
+        <li><strong>住宿：</strong>住 {{片区}} 而非 {{片区}}，因为 {{通勤/配套原因}}。</li>
+        <li><strong>节奏：</strong>{{每天几个核心点 + 弹性安排}}。</li>
+        <li><strong>假设：</strong>{{用户未确认的默认假设，逐条列出}}。</li>
+      </ul>
+    </div>
+    <div class="callout warn">
+      ⚠️ {{天气提醒：本行程含海边/山区项目，出发前 3 天复查天气；天气底线与备选方案写在这里}}
+    </div>
+  </section>
+
+  <!-- 1. 交通 -->
+  <section id="traffic">
+    <h2><span class="dot"></span>🗓 目的地与交通方案</h2>
+    <h3>门到门对比</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>方案</th><th>票面价</th><th>加项</th><th>往返总成本</th><th>去程门到门</th><th>回程门到门</th><th>最早出门</th><th>结论</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>{{高铁 G123}}</td><td class="num">¥{{553}}</td><td class="num">¥{{60}}</td><td class="num">¥{{1226}}</td><td class="num">{{5h40m}}</td><td class="num">{{5h40m}}</td><td class="num">{{07:10}}</td><td>{{✅ 推荐}}</td></tr>
+          <tr><td>{{飞机 CA456}}</td><td class="num">¥{{680}}</td><td class="num">¥{{180}}</td><td class="num">¥{{1720}}</td><td class="num">{{6h10m}}</td><td class="num">{{6h30m}}</td><td class="num">{{05:40}}</td><td>{{备选：需早起}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:8px">口径：总耗时 = 起点→站/机场 + 值机安检缓冲 + 在途 + 落地→酒店；总成本 = 往返票价 + 往返加项。</p>
+
+    <h3>落地接驳与当地交通</h3>
+    <div class="card">
+      <ul class="bullets">
+        <li><strong>到达：</strong>{{具体方式 + 耗时 + 末班时间}}</li>
+        <li><strong>返程：</strong>{{具体方式 + 耗时 + 末班时间}}</li>
+        <li><strong>市内：</strong>{{地铁/打车/包车建议 + 支付方式}}</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. 每日行程 -->
+  <section id="plan">
+    <h2><span class="dot"></span>📅 每日行程安排</h2>
+
+    <article class="day">
+      <div class="day-head">
+        <div class="day-title">Day 1 · {{主题一句话}}</div>
+        <div class="day-tags">
+          <span class="tag scenic">片区：{{老城}}</span>
+          <span class="tag">强度：{{★☆☆}}</span>
+          <span class="tag">天气敏感：{{否}}</span>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="tl">
+          <div class="tl-time">{{14:00}}</div>
+          <div class="tl-body">
+            <strong>{{抵达 · 入住酒店}}</strong>
+            <div class="tl-trans">{{机场快线 40 min，约 ¥25}}</div>
+            <div class="tl-note">{{前台确认明早早餐时间与末班接驳}}</div>
+          </div>
+        </div>
+        <div class="tl">
+          <div class="tl-time">{{16:00}}</div>
+          <div class="tl-body">
+            <strong>{{古城墙}}</strong>
+            <div class="tl-trans">{{步行 10 min}}</div>
+            <div class="tl-note">{{门票 ¥XX，现场可买；建议 1.5h}}</div>
+          </div>
+        </div>
+        <div class="tl">
+          <div class="tl-time">{{18:20}}</div>
+          <div class="tl-body">
+            <strong>{{日落观景点}}</strong>
+            <div class="tl-trans">{{步行 15 min}}</div>
+            <div class="tl-note">{{当日日落 18:32，提前 40 分钟到}}</div>
+          </div>
+        </div>
+        <div class="tl">
+          <div class="tl-time">{{19:00}}</div>
+          <div class="tl-body">
+            <strong>{{夜市晚餐}}</strong>
+            <div class="tl-note">{{人均 ¥60；XX 摊只收现金}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-foot">备选：若下雨 → 改去 {{XX博物馆}}（室内，步行 12 min）。提醒：{{XX寺 17:00 停止入场}}。</div>
+    </article>
+
+    <!-- 复制上方 <article class="day"> 块，替换为 Day 2 / Day 3 … -->
+  </section>
+
+  <!-- 3. 住宿 -->
+  <section id="stay">
+    <h2><span class="dot"></span>🏨 住宿推荐</h2>
+    <div class="card">
+      <p><strong>选址逻辑：</strong>{{为什么住这个片区：步行圈 / 地铁口 / 连锁品牌密度 / 通勤时间}}</p>
+    </div>
+    <h3>候选对比</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>酒店</th><th>位置</th><th>距地铁/景点</th><th>价格/晚</th><th>优点</th><th>差评集中点</th><th>结论</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>{{A 酒店}}</td><td>{{老城 XX 路}}</td><td>{{步行 8 min 到古城墙 / 地铁 300 m}}</td><td class="num">¥{{420}}</td><td>{{位置最佳、早餐好}}</td><td>{{房间小、临街略吵}}</td><td>{{✅ 首选，要内侧房}}</td></tr>
+          <tr><td>{{B 酒店}}</td><td>{{滨水区}}</td><td>{{地铁 800 m}}</td><td class="num">¥{{360}}</td><td>{{新装修、景观好}}</td><td>{{位置偏、夜里打车难}}</td><td>{{备选}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>订房动作</h3>
+    <div class="card">
+      <ul class="bullets">
+        <li>优先选可免费取消房型，行程变动能止损。</li>
+        <li>备注写清：{{安静内侧房 / 无烟房 / 高楼层}}。</li>
+        <li>入住前 1 天致电确认保留房间与入住时间（晚班到达尤其重要）。</li>
+        <li>截图保存订单（含订单号、地址、电话、取消政策）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. 美食 -->
+  <section id="food">
+    <h2><span class="dot"></span>🍜 美食清单（按区域）</h2>
+    <h3>{{老城片区}}（Day 1–2）</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>店名</th><th>类型</th><th>人均</th><th>推荐菜</th><th>位置/交通</th><th>营业时间</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>{{XX记}}</td><td>{{小吃}}</td><td class="num">¥{{25}}</td><td>{{招牌 XX}}</td><td>{{XX路 12 号，步行 5 min}}</td><td class="num">{{07:00–14:00}}</td><td>{{只做早午，卖完收摊，08:30 前到}}</td></tr>
+          <tr><td>{{XX馆}}</td><td>{{正餐}}</td><td class="num">¥{{80}}</td><td>{{XX 煲}}</td><td>{{地铁 X 号线 A 口}}</td><td class="num">{{11:00–21:00}}</td><td>{{11:00 前到，否则排队 40 min}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn" style="margin-top:12px">
+      落地后可以问酒店前台「附近本地人自己吃饭的地方」；不要盲目信出租车司机推荐（可能存在回扣），不要跟街头拉客。
+    </div>
+  </section>
+
+  <!-- 5. 行李 -->
+  <section id="pack">
+    <h2><span class="dot"></span>🎒 行李清单</h2>
+    <div class="checklist">
+      <div class="cl-group">
+        <h4>证件</h4>
+        <label><input type="checkbox"><span>身份证 / 护照签证</span></label>
+        <label><input type="checkbox"><span>优惠证件（学生/老年）</span></label>
+        <label><input type="checkbox"><span>驾照（自驾/租车）</span></label>
+        <label><input type="checkbox"><span>车票 / 机票行程单</span></label>
+        <label><input type="checkbox"><span>酒店订单截图</span></label>
+        <label><input type="checkbox"><span>景点预约凭证</span></label>
+        <label><input type="checkbox"><span>现金（老店/菜市场/索道）</span></label>
+        <label><input type="checkbox"><span>紧急联系人信息</span></label>
+      </div>
+      <div class="cl-group">
+        <h4>电子产品</h4>
+        <label><input type="checkbox"><span>手机 + 充电器</span></label>
+        <label><input type="checkbox"><span>充电宝（随身，不可托运）</span></label>
+        <label><input type="checkbox"><span>多口充电器 / 插线板</span></label>
+        <label><input type="checkbox"><span>数据线（多备一根）</span></label>
+        <label><input type="checkbox"><span>耳机</span></label>
+        <label><input type="checkbox"><span>相机 + 备用电池 + 存储卡</span></label>
+        <label><input type="checkbox"><span>离线地图与离线内容</span></label>
+      </div>
+      <div class="cl-group">
+        <h4>洗漱用品</h4>
+        <label><input type="checkbox"><span>牙刷牙膏</span></label>
+        <label><input type="checkbox"><span>洗发沐浴（小瓶装）</span></label>
+        <label><input type="checkbox"><span>防晒霜 SPF50+</span></label>
+        <label><input type="checkbox"><span>毛巾</span></label>
+        <label><input type="checkbox"><span>纸巾 + 湿巾</span></label>
+        <label><input type="checkbox"><span>隐形眼镜 + 护理液</span></label>
+      </div>
+      <div class="cl-group">
+        <h4>衣物</h4>
+        <label><input type="checkbox"><span>内衣裤袜（天数 +1）</span></label>
+        <label><input type="checkbox"><span>上衣 / 长短裤</span></label>
+        <label><input type="checkbox"><span>外套（早晚温差）</span></label>
+        <label><input type="checkbox"><span>舒适步行鞋</span></label>
+        <label><input type="checkbox"><span>拖鞋</span></label>
+        <label><input type="checkbox"><span>帽子 / 墨镜</span></label>
+        <label><input type="checkbox"><span>雨衣 / 折叠伞</span></label>
+      </div>
+      <div class="cl-group">
+        <h4>其他</h4>
+        <label><input type="checkbox"><span>常用药（感冒/肠胃/创可贴/晕车）</span></label>
+        <label><input type="checkbox"><span>个人处方药（多带 2 天）</span></label>
+        <label><input type="checkbox"><span>防蚊液</span></label>
+        <label><input type="checkbox"><span>保温杯</span></label>
+        <label><input type="checkbox"><span>折叠购物袋 / 垃圾袋</span></label>
+        <label><input type="checkbox"><span>零食 / 能量棒</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 注意事项 -->
+  <section id="notes">
+    <h2><span class="dot"></span>⚠ 注意事项</h2>
+    <div class="card">
+      <h3>天气</h3>
+      <ul class="bullets">
+        <li>{{出发前 3 天复查天气，来源：中国天气网 / 当地气象台}}</li>
+        <li>{{天气底线与触发后的备选方案}}</li>
+      </ul>
+      <h3>预约</h3>
+      <ul class="bullets">
+        <li>{{需预约景点 + 渠道 + 放票时间}}</li>
+        <li>{{闭馆日提醒}}</li>
+      </ul>
+      <h3>避坑</h3>
+      <ul class="bullets">
+        <li>{{交通：黑车、拉客、末班车}}</li>
+        <li>{{餐饮：海鲜计价单位、滤镜店、只收现金}}</li>
+        <li>{{住宿：隔音、实际步行距离与描述不符}}</li>
+        <li>{{景区：套票、二次消费、索道排队}}</li>
+      </ul>
+      <h3>应急</h3>
+      <ul class="bullets">
+        <li>{{报警 110 / 急救 120 / 旅游投诉 12301}}</li>
+        <li>{{最近医院与酒店前台电话}}</li>
+      </ul>
+      <h3>凭证备份</h3>
+      <ul class="bullets">
+        <li>截图保存：酒店订单、车票/机票、景点预约凭证，并离线保存一份。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    {{目的地}} {{N}} 日行程攻略 · 信息核实于 {{YYYY-MM-DD}} · 开放时间与票价可能变动，出发前请以官方渠道为准
+  </footer>
+</div>
+</body>
+</html>
